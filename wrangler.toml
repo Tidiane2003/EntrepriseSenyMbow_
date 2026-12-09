@@ -5,4 +5,4 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "seny-mbow"
-database_id = "REPLACE_WITH_YOUR_D1_ID"
+database_id = "32ff4fdb-bf2d-41c9-863a-a28da7df04ad"
