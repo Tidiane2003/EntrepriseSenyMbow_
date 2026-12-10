@@ -174,10 +174,15 @@ export async function ctl({ db, A, adm, lvl, url, m, b }) {
   if (a === 'pull') {
     let revs = {}; try { revs = JSON.parse(url.searchParams.get('revs') || '{}'); } catch { }
     const blobs = {};
+    let cut = ''; if (!adm) { const pp = await getPerms(db, A.id), j = num(pp && pp.jours); if (j > 0) cut = new Date(Date.now() - j * 864e5).toISOString().slice(0, 10); }
     for (const o of (await db.prepare("SELECT name,rev FROM ctl_kv WHERE name LIKE 'own:%'").all()).results) {
       const owner = o.name.slice(4); if (o.rev <= num(revs[owner])) continue;
       const bl = { rev: o.rev, docs: {}, clients: {} };
-      for (const r of (await q('SELECT k,id,data FROM ctl_recs WHERE owner=?1', owner).all()).results) bl[r.k][r.id] = JSON.parse(r.data);
+      for (const r of (await q('SELECT k,id,data FROM ctl_recs WHERE owner=?1', owner).all()).results) {
+        const dd = JSON.parse(r.data);
+        if (cut && r.k === 'docs' && String(dd.date || '') < cut) continue;
+        bl[r.k][r.id] = dd;
+      }
       blobs[owner] = bl;
     }
     const s = await kv('__set'); if (s && s.rev > num(revs.__set)) blobs.__set = { rev: s.rev, data: JSON.parse(s.json) };
@@ -225,7 +230,7 @@ export async function ctl({ db, A, adm, lvl, url, m, b }) {
 
 /* ---------- droits détaillés par utilisateur (Devis & Factures) ---------- */
 const PK = ['creer', 'modifier', 'facturer', 'encaisser', 'envoyer', 'annuler', 'importer'];
-const clean = o => Object.fromEntries(PK.map(k => [k, o && o[k] ? 1 : 0]));
+const clean = o => ({ ...Object.fromEntries(PK.map(k => [k, o && o[k] ? 1 : 0])), jours: [30, 90, 365].includes(num(o && o.jours)) ? num(o.jours) : 0 });
 export async function getPerms(db, id) {
   await init(db); const r = await db.prepare('SELECT json FROM ctl_kv WHERE name=?1').bind('perms:' + id).first();
   return r ? JSON.parse(r.json) : null;
