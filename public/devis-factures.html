@@ -817,7 +817,7 @@ flush();platformLogin();
  window.settingsView=function(){const r=sv.apply(this,arguments),m=document.getElementById('m');if(!m)return r;
   let rm=false;[...m.children].forEach(e=>{if(/^H[23]$/.test(e.tagName))rm=/^(Mon compte|Utilisateurs|Contrôle des employés)/.test(e.textContent.trim());if(rm)e.remove()});
   const h=m.querySelector('h2');
-  if(h)h.insertAdjacentHTML('afterend','<div class="note">Connecté en tant que <b>'+esc(me.nom)+'</b> ('+(isA()?'administrateur':'employé')+'). Les comptes, mots de passe et droits d\'accès se gèrent dans la plateforme : menu « Utilisateurs &amp; accès ».</div>');
+  if(0)h.insertAdjacentHTML('afterend','<div class="note">Connecté en tant que <b>'+esc(me.nom)+'</b> ('+(isA()?'administrateur':'employé')+'). Les comptes, mots de passe et droits d\'accès se gèrent dans la plateforme : menu « Utilisateurs &amp; accès ».</div>');
   if(isA())m.insertAdjacentHTML('beforeend','<h3 style="margin-top:26px">Suivi des employés</h3><p><button class="b s" onclick="runSync().then(()=>toast(\'Synchronisé avec la plateforme\'))">Synchroniser maintenant</button> <button class="b s" onclick="go(\'act\')">Voir l\'activité</button></p>');
   return r}})();
 </script>
@@ -902,4 +902,5 @@ nav button{border-radius:8px}
 }
 @media(max-width:700px){nav{background:#fff!important;border-top:1px solid #e6e8ec;box-shadow:0 -2px 12px #0b254514!important}nav button{color:#6b7280!important}nav button.on{background:none!important;color:#0b7fd6!important}}
 </style>
+<style>.card.start{display:none!important}</style>
 </body></html>

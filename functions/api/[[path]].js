@@ -31,12 +31,13 @@ export async function onRequest({request,env}){
   const A=tk&&await q('SELECT u.id,u.email,u.name,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?1 AND s.exp>?2 AND u.active=1',tk,Date.now()).first();
   if(!A)return J({error:'Veuillez vous connecter'},401);
   const adm=A.role==='admin';
-  if(p[0]==='ctl'){const lvl=adm?'edit':(await q('SELECT level FROM access WHERE user_id=?1 AND company_id=?2',A.id,APP_CO).first())?.level||((await q('SELECT 1 x FROM access WHERE user_id=?1',A.id).first())||await getPerms(db,A.id)?null:'edit');return await ctl({db,A,adm,lvl,url:new URL(request.url),m,b})}
+  await q("INSERT OR IGNORE INTO companies(id,name,activity,kpi) VALUES(1,'Entreprise Seny Mbow','Garage auto','[]')").run();
+  const appLvl=async()=>{if(adm)return'edit';const r=await q('SELECT level FROM access WHERE user_id=?1 AND company_id=?2',A.id,APP_CO).first();if(r)return r.level;return((await q('SELECT 1 x FROM access WHERE user_id=?1',A.id).first())||await getPerms(db,A.id))?null:'edit'};
+  if(p[0]==='ctl'){const lvl=await appLvl();return await ctl({db,A,adm,lvl,url:new URL(request.url),m,b})}
   if(p[0]==='me'){const r=await(adm?q("SELECT *,'edit' level FROM companies"):q('SELECT c.*,a.level FROM companies c JOIN access a ON a.company_id=c.id WHERE a.user_id=?1',A.id)).all();
    const pf=adm?null:await getPerms(db,A.id);let cs=r.results;
-   /* comptes membres anciens, jamais configurés : accès par défaut à Devis & Factures */
-   if(!adm&&!pf&&!cs.length){const c1=await q('SELECT *,\'edit\' level FROM companies WHERE id=?1',APP_CO).first();if(c1)cs=[c1]}
-   return J({user:A,perms:pf,companies:cs.map(c=>({...c,kpi:JSON.parse(c.kpi)}))})}
+   const app=await appLvl();
+   return J({user:A,perms:pf,app,companies:cs.map(c=>({...c,kpi:JSON.parse(c.kpi)}))})}
   if(p[0]==='password'&&m==='POST'){if(!adm)return J({error:'Le mot de passe est géré par l\'administrateur'},403);const r=await q('SELECT * FROM users WHERE id=?1',A.id).first();
    if(await hash(b.current||'',r.salt)!==r.hash)return J({error:'Le mot de passe actuel est incorrect'},400);
    if(!okP(b.next))return J({error:'Nouveau mot de passe : 8 caractères minimum'},400);
@@ -50,7 +51,7 @@ export async function onRequest({request,env}){
   {const r=await adminRoutes({db,p,m,b,lg,A});if(r)return r}
   if(p[0]==='companies'&&m==='POST'){if(!b.name)return J({error:'Le nom de l\'entreprise est obligatoire'},400);
    await q('INSERT INTO companies(name,activity,url) VALUES(?1,?2,?3)',b.name,b.activity||'',url(b.url)).run();await lg(A.email,'a créé l\'entreprise '+b.name);return J({ok:1})}
-  if(p[0]==='companies'&&m==='DELETE'){const id=+p[1];await q('DELETE FROM access WHERE company_id=?1',id).run();await q('DELETE FROM companies WHERE id=?1',id).run();await lg(A.email,'a supprimé l\'entreprise n°'+id);return J({ok:1})}
+  if(p[0]==='companies'&&m==='DELETE'){const id=+p[1];if(id===APP_CO)return J({error:'Cette entreprise ne peut pas être supprimée'},400);await q('DELETE FROM access WHERE company_id=?1',id).run();await q('DELETE FROM companies WHERE id=?1',id).run();await lg(A.email,'a supprimé l\'entreprise n°'+id);return J({ok:1})}
   if(p[0]==='users'&&m==='GET'){const us=(await q('SELECT id,email,name,role,active FROM users ORDER BY id').all()).results,ac=(await q('SELECT * FROM access').all()).results;
    const pr=await allPerms(db);return J(us.map(x=>({...x,perms:pr[x.id]||null,access:ac.filter(a=>a.user_id===x.id)})))}
   if(p[0]==='users'&&m==='POST'){if(!okE(b.email)||!b.name||!okP(b.password))return J({error:'Un nom, un e-mail valide et un mot de passe de 8 caractères minimum sont requis'},400);
