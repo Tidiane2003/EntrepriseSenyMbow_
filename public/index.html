@@ -54,6 +54,17 @@ table{background:#fff;border:1px solid var(--ln);border-radius:12px;overflow:hid
 #t{background:#1c1f26;color:#fff;box-shadow:var(--sh)}
 .mbar{background:#fff;border-bottom:1px solid var(--ln)}.mbar button{color:var(--b1)}
 @media(max-width:760px){aside.open{box-shadow:0 0 50px #0006}#bd.on{background:#0007}}
+
+[data-theme=dark]{--b9:#0f1115;--b8:#171a21;--b7:#232834;--b6:#4db3ff;--b3:#9aa3b2;--b2:#c9d0dc;--b1:#eef1f6;--ln:#2a303c;--sh:0 1px 2px #0006}
+[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] form,[data-theme=dark] aside,[data-theme=dark] .card,[data-theme=dark] table,[data-theme=dark] .mbar,[data-theme=dark] .btn.s{background:#171a21;color:var(--b1)}
+[data-theme=dark] input,[data-theme=dark] select{border-color:#323949}[data-theme=dark] th{background:#1c2029}
+[data-theme=dark] select option{background:#171a21;color:var(--b1)}
+[data-theme=dark] aside button.on{background:#12304a;color:#7cc8ff}[data-theme=dark] .btn.s:hover{background:#232834}
+[data-theme=dark] iframe.app{background:#171a21;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--b9:#0f1115;--b8:#171a21;--b7:#232834;--b6:#4db3ff;--b3:#9aa3b2;--b2:#c9d0dc;--b1:#eef1f6;--ln:#2a303c}
+:root:not([data-theme]) input,:root:not([data-theme]) select,:root:not([data-theme]) form,:root:not([data-theme]) aside,:root:not([data-theme]) .card,:root:not([data-theme]) table,:root:not([data-theme]) .mbar,:root:not([data-theme]) .btn.s{background:#171a21;color:var(--b1)}
+:root:not([data-theme]) input,:root:not([data-theme]) select{border-color:#323949}:root:not([data-theme]) th{background:#1c2029}
+:root:not([data-theme]) select option{background:#171a21;color:var(--b1)}:root:not([data-theme]) aside button.on{background:#12304a;color:#7cc8ff}}
 </style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -98,7 +109,12 @@ async function addU(){const tr=$('#nu tr:nth-child(2)'),b={name:tr.querySelector
 async function saveU(b){const tr=b.closest('tr'),p=tr.querySelector('.p').value;if(p&&p.length<8)return toast('Mot de passe : 8 caractères minimum');try{await api('users/'+tr.dataset.id,'PATCH',{role:tr.querySelector('.r').value,active:tr.querySelector('.a').checked,access:acc(tr),perms:pmOf(tr),password:p});toast('Enregistré')}catch(x){toast(x.message)}}
 async function delU(b){if(!confirm('Supprimer cet utilisateur ?'))return;try{await api('users/'+b.closest('tr').dataset.id,'DELETE');nav('users')}catch(x){toast(x.message)}}
 async function logv(){const l=await api('log');return `<h2>Journal d'activité</h2><div class="tw"><table><tr><th>Quand</th><th>Qui</th><th>Action</th></tr>${l.map(r=>`<tr><td>${esc(new Date(r.ts).toLocaleString('fr-FR'))}</td><td>${esc(r.who)}</td><td>${esc(r.what)}</td></tr>`).join('')}</table></div>`}
-const acct=()=>`<h2>Mon compte</h2><p class="mut">${esc(S.user.name)} · ${esc(S.user.email)} · ${S.user.role==='admin'?'administrateur':'membre'}</p><h3>Changer le mot de passe</h3><div class="kr"><input id="pc" type="password" placeholder="Mot de passe actuel"><input id="pn" type="password" placeholder="Nouveau mot de passe"></div><p><button class="btn" onclick="chPw()">Changer le mot de passe</button></p>`;
+const THS=[['auto','Automatique (selon l\'appareil)'],['light','Clair'],['dark','Sombre']];
+const thGet=()=>{try{return localStorage.getItem('theme')||'auto'}catch{return'auto'}};
+const thApply=t=>{const r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t)};
+const thSet=t=>{try{localStorage.setItem('theme',t)}catch{}thApply(t);toast('Thème enregistré')};
+thApply(thGet());
+const acct=()=>`<h2>Mon compte</h2><p class="mut">${esc(S.user.name)} · ${esc(S.user.email)} · ${S.user.role==='admin'?'administrateur':'membre'}</p>${S.user.role!=='admin'&&!hasApp()?'<p class="mut" style="padding:12px 16px;border:1px solid var(--ln);border-radius:12px;background:var(--b8)"><strong>Aucun accès pour le moment.</strong> Demandez à l\'administrateur de vous donner accès à Devis &amp; Factures.</p>':''}<h3>Apparence</h3><p class="mut">Choisissez le thème de la plateforme sur cet appareil.</p><div class="kr" style="grid-template-columns:minmax(200px,320px)"><select onchange="thSet(this.value)">${THS.map(([v,t])=>`<option value="${v}"${v===thGet()?' selected':''}>${t}</option>`).join('')}</select></div>${S.user.role==='admin'?'<h3>Changer le mot de passe</h3><div class="kr"><input id="pc" type="password" placeholder="Mot de passe actuel"><input id="pn" type="password" placeholder="Nouveau mot de passe"></div><p><button class="btn" onclick="chPw()">Changer le mot de passe</button></p>':'<h3>Mot de passe</h3><p class="mut">Votre mot de passe est géré par l\'administrateur. En cas d\'oubli ou pour le changer, contactez-le.</p>'}`;
 async function chPw(){try{await api('password','POST',{current:$('#pc').value,next:$('#pn').value});$('#pc').value=$('#pn').value='';toast('Mot de passe modifié')}catch(x){toast(x.message)}}
 boot();
 </script></body></html>

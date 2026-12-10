@@ -31,10 +31,13 @@ export async function onRequest({request,env}){
   const A=tk&&await q('SELECT u.id,u.email,u.name,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?1 AND s.exp>?2 AND u.active=1',tk,Date.now()).first();
   if(!A)return J({error:'Veuillez vous connecter'},401);
   const adm=A.role==='admin';
-  if(p[0]==='ctl'){const lvl=adm?'edit':(await q('SELECT level FROM access WHERE user_id=?1 AND company_id=?2',A.id,APP_CO).first())?.level;return await ctl({db,A,adm,lvl,url:new URL(request.url),m,b})}
+  if(p[0]==='ctl'){const lvl=adm?'edit':(await q('SELECT level FROM access WHERE user_id=?1 AND company_id=?2',A.id,APP_CO).first())?.level||((await q('SELECT 1 x FROM access WHERE user_id=?1',A.id).first())||await getPerms(db,A.id)?null:'edit');return await ctl({db,A,adm,lvl,url:new URL(request.url),m,b})}
   if(p[0]==='me'){const r=await(adm?q("SELECT *,'edit' level FROM companies"):q('SELECT c.*,a.level FROM companies c JOIN access a ON a.company_id=c.id WHERE a.user_id=?1',A.id)).all();
-   return J({user:A,perms:adm?null:await getPerms(db,A.id),companies:r.results.map(c=>({...c,kpi:JSON.parse(c.kpi)}))})}
-  if(p[0]==='password'&&m==='POST'){const r=await q('SELECT * FROM users WHERE id=?1',A.id).first();
+   const pf=adm?null:await getPerms(db,A.id);let cs=r.results;
+   /* comptes membres anciens, jamais configurés : accès par défaut à Devis & Factures */
+   if(!adm&&!pf&&!cs.length){const c1=await q('SELECT *,\'edit\' level FROM companies WHERE id=?1',APP_CO).first();if(c1)cs=[c1]}
+   return J({user:A,perms:pf,companies:cs.map(c=>({...c,kpi:JSON.parse(c.kpi)}))})}
+  if(p[0]==='password'&&m==='POST'){if(!adm)return J({error:'Le mot de passe est géré par l\'administrateur'},403);const r=await q('SELECT * FROM users WHERE id=?1',A.id).first();
    if(await hash(b.current||'',r.salt)!==r.hash)return J({error:'Le mot de passe actuel est incorrect'},400);
    if(!okP(b.next))return J({error:'Nouveau mot de passe : 8 caractères minimum'},400);
    const s=rnd(16);await q('UPDATE users SET hash=?1,salt=?2 WHERE id=?3',await hash(b.next,s),s,A.id).run();await lg(A.email,'a changé son mot de passe');return J({ok:1})}
