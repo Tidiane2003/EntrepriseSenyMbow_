@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS companies(id INTEGER PRIMARY KEY AUTOINCREMENT,name T
 CREATE TABLE IF NOT EXISTS access(user_id INTEGER,company_id INTEGER,level TEXT NOT NULL,PRIMARY KEY(user_id,company_id));
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,user_id INTEGER,exp INTEGER);
 CREATE TABLE IF NOT EXISTS log(id INTEGER PRIMARY KEY AUTOINCREMENT,ts TEXT,who TEXT,what TEXT);
-INSERT OR IGNORE INTO companies(id,name,activity,kpi) VALUES(1,'Entreprise Seny Mbow','Garage auto','[{"l":"Facturé (FCFA)","v":"0"},{"l":"Impayé (FCFA)","v":"0"},{"l":"Devis en attente","v":"0"}]');
+INSERT OR IGNORE INTO companies(id,name,activity,kpi) VALUES(1,'ESMB AUTOMOBILE','Garage auto','[{"l":"Facturé (FCFA)","v":"0"},{"l":"Impayé (FCFA)","v":"0"},{"l":"Devis en attente","v":"0"}]');
 
 -- Module Devis & Factures (créées aussi automatiquement au premier usage)
 CREATE TABLE IF NOT EXISTS ctl_recs(k TEXT,id TEXT,owner TEXT,data TEXT,PRIMARY KEY(k,id));

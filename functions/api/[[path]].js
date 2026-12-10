@@ -36,7 +36,8 @@ export async function onRequest({request,env}){
   const A=tk&&await q('SELECT u.id,u.email,u.name,u.role FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?1 AND s.exp>?2 AND u.active=1',tk,Date.now()).first();
   if(!A)return J({error:'Veuillez vous connecter'},401);
   const adm=A.role==='admin';
-  await q("INSERT OR IGNORE INTO companies(id,name,activity,kpi) VALUES(1,'Entreprise Seny Mbow','Garage auto','[]')").run();
+  await q("UPDATE companies SET name='ESMB AUTOMOBILE' WHERE id=1 AND name='Entreprise Seny Mbow'").run();
+  await q("INSERT OR IGNORE INTO companies(id,name,activity,kpi) VALUES(1,'ESMB AUTOMOBILE','Garage auto','[]')").run();
   const appLvl=async()=>{if(adm)return'edit';const r=await q('SELECT level FROM access WHERE user_id=?1 AND company_id=?2',A.id,APP_CO).first();if(r)return r.level;return((await q('SELECT 1 x FROM access WHERE user_id=?1',A.id).first())||await getPerms(db,A.id))?null:'edit'};
   if(p[0]==='ctl'){const lvl=await appLvl();return await ctl({db,A,adm,lvl,url:new URL(request.url),m,b})}
   if(p[0]==='me'){const r=await(adm?q("SELECT *,'edit' level FROM companies"):q('SELECT c.*,a.level FROM companies c JOIN access a ON a.company_id=c.id WHERE a.user_id=?1',A.id)).all();
