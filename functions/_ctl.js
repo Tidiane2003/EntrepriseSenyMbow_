@@ -110,8 +110,8 @@ async function exportCsv(db, what) {
     rows = [['Nom', 'Type', 'Téléphone', 'E-mail', 'Adresse', 'NINEA']];
     Object.values(clients).forEach(c => rows.push([c.nom, c.type || 'entreprise', c.tel, c.mail, c.adr, c.ninea]));
   } else if (what === 'paiements') {
-    rows = [['Date', 'Facture', 'Client', 'Mode', 'Montant (FCFA)', 'Encaissé par']];
-    docs.filter(d => d.type === 'facture').forEach(d => (d.paiements || []).forEach(p => rows.push([p.date, d.numero, cn(d), p.mode, p.m, p.by])));
+    rows = [['Date', 'Facture', 'Client', 'Mode', 'Montant (FCFA)', 'Référence', 'Encaissé par']];
+    docs.filter(d => d.type === 'facture').forEach(d => (d.paiements || []).forEach(p => rows.push([p.date, d.numero, cn(d), p.mode, p.m, p.ref || '', p.by])));
     rows = [rows[0], ...rows.slice(1).sort((a, b) => String(a[0]).localeCompare(String(b[0])))];
   } else return null;
   return new Response(csv(rows), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="${what}-seny-mbow-${new Date().toISOString().slice(0, 10)}.csv"` } });

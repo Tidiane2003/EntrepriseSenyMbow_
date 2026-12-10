@@ -21,8 +21,13 @@ export async function onRequest({request,env}){
    if(n)return J({error:'Les inscriptions sont fermées. Demandez un compte à votre administrateur.'},403);
    if(!okE(b.email)||!b.name||!okP(b.password))return J({error:'Vérifiez vos informations (mot de passe : 8 caractères minimum)'},400);
    await mk(b.email,b.name,b.password,'admin');await lg(b.email,'a créé le compte administrateur');return J({ok:1})}
-  if(p[0]==='login'&&m==='POST'){const r=await q('SELECT * FROM users WHERE email=?1',(b.email||'').toLowerCase()).first();
-   if(!r||await hash(b.password||'',r.salt)!==r.hash)return J({error:'E-mail ou mot de passe incorrect'},401);
+  if(p[0]==='login'&&m==='POST'){const em=(b.email||'').toLowerCase().slice(0,120);
+   await db.prepare('CREATE TABLE IF NOT EXISTS attempts(k TEXT,ts INTEGER)').run();
+   const nf=(await q('SELECT COUNT(*) c FROM attempts WHERE k=?1 AND ts>?2',em,Date.now()-6e5).first()).c;
+   if(nf>=5)return J({error:'Trop de tentatives. Réessayez dans 10 minutes.'},429);
+   const r=await q('SELECT * FROM users WHERE email=?1',em).first();
+   if(!r||await hash(b.password||'',r.salt)!==r.hash){await q('INSERT INTO attempts VALUES(?1,?2)',em,Date.now()).run();await q('DELETE FROM attempts WHERE ts<?1',Date.now()-864e5).run();return J({error:'E-mail ou mot de passe incorrect'},401)}
+   await q('DELETE FROM attempts WHERE k=?1',em).run();
    if(!r.active)return J({error:'Ce compte est désactivé. Contactez votre administrateur.'},403);
    const t=rnd(32);await q('INSERT INTO sessions VALUES(?1,?2,?3)',t,r.id,Date.now()+2592e6).run();await lg(r.email,'s\'est connecté');
    return J({ok:1},200,{'set-cookie':`sid=${t}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=2592000`})}
@@ -52,6 +57,9 @@ export async function onRequest({request,env}){
   if(p[0]==='companies'&&m==='POST'){if(!b.name)return J({error:'Le nom de l\'entreprise est obligatoire'},400);
    await q('INSERT INTO companies(name,activity,url) VALUES(?1,?2,?3)',b.name,b.activity||'',url(b.url)).run();await lg(A.email,'a créé l\'entreprise '+b.name);return J({ok:1})}
   if(p[0]==='companies'&&m==='DELETE'){const id=+p[1];if(id===APP_CO)return J({error:'Cette entreprise ne peut pas être supprimée'},400);await q('DELETE FROM access WHERE company_id=?1',id).run();await q('DELETE FROM companies WHERE id=?1',id).run();await lg(A.email,'a supprimé l\'entreprise n°'+id);return J({ok:1})}
+  if(p[0]==='users'&&p[2]==='reset'&&m==='POST'){const id=+p[1],np=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join(''),sl=rnd(16);
+   await q('UPDATE users SET hash=?1,salt=?2 WHERE id=?3',await hash(np,sl),sl,id).run();await q('DELETE FROM sessions WHERE user_id=?1',id).run();await lg(A.email,'a réinitialisé le mot de passe de l\'utilisateur n°'+id);return J({password:np})}
+  if(p[0]==='users'&&p[2]==='logout'&&m==='POST'){await q('DELETE FROM sessions WHERE user_id=?1',+p[1]).run();await lg(A.email,'a déconnecté l\'utilisateur n°'+p[1]);return J({ok:1})}
   if(p[0]==='users'&&m==='GET'){const us=(await q('SELECT id,email,name,role,active FROM users ORDER BY id').all()).results,ac=(await q('SELECT * FROM access').all()).results;
    const pr=await allPerms(db);return J(us.map(x=>({...x,perms:pr[x.id]||null,access:ac.filter(a=>a.user_id===x.id)})))}
   if(p[0]==='users'&&m==='POST'){if(!okE(b.email)||!b.name||!okP(b.password))return J({error:'Un nom, un e-mail valide et un mot de passe de 8 caractères minimum sont requis'},400);
@@ -59,7 +67,7 @@ export async function onRequest({request,env}){
    await setAcc(u.id,b.access);await setPerms(db,u.id,b.perms);await lg(A.email,'a créé l\'utilisateur '+b.email);return J({ok:1})}
   if(p[0]==='users'&&m==='PATCH'){const id=+p[1];
    if(id!==A.id){if(['admin','member'].includes(b.role))await q('UPDATE users SET role=?1 WHERE id=?2',b.role,id).run();
-    if(b.active!==undefined)await q('UPDATE users SET active=?1 WHERE id=?2',b.active?1:0,id).run()}
+    if(b.active!==undefined){await q('UPDATE users SET active=?1 WHERE id=?2',b.active?1:0,id).run();if(!b.active)await q('DELETE FROM sessions WHERE user_id=?1',id).run()}}
    if(okP(b.password)){const s=rnd(16);await q('UPDATE users SET hash=?1,salt=?2 WHERE id=?3',await hash(b.password,s),s,id).run();await q('DELETE FROM sessions WHERE user_id=?1',id).run()}
    if(Array.isArray(b.access))await setAcc(id,b.access);
    if(b.perms)await setPerms(db,id,b.perms);

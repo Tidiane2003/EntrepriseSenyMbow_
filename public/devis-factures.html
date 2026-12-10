@@ -95,6 +95,7 @@ textarea{font:12px monospace;width:100%;padding:8px;border:1px solid var(--line)
 
 <dialog id="dp"><h2>Encaisser un paiement</h2><p id="p_info" style="color:var(--mut)"></p><label>Montant reçu (FCFA)</label><input id="p_m" type="number" min="1"><label>Mode de paiement</label>
 <select id="p_mode"><option value="Espèces">Espèces</option><option value="Virement">Virement</option><option value="Wave">Wave</option><option value="Orange Money">Orange Money</option></select>
+<label>Référence de la transaction (facultatif)</label><input id="p_ref" placeholder="N° de transaction Wave / Orange Money, n° de virement…" maxlength="60">
 <div class="bar" style="margin-top:14px"><span style="flex:1"></span><button class="b s" onclick="dp.close()">Annuler</button><button class="b" onclick="savePay()">Valider</button></div></dialog>
 
 <style>.sh .mdr small{font-size:9.5pt}.sh .mdt.tt1 small{display:block;letter-spacing:1px;margin-top:1mm;font-size:10pt}.sh .mdg.rc{margin-top:-1px}.sh .mdt.tt1{font-size:16pt;letter-spacing:3px}.sh .mdg th{background:#fff}.sh .nt{font-style:italic}</style>
@@ -260,7 +261,7 @@ function docs(type){const f=type==='facture';
  <div class="bar">${[['tous','Tous'],['open',f?'À encaisser':'En cours'],['done','Terminés']].map(([k,n])=>`<button class="chip ${flt===k?'on':''}" onclick="setF('${k}')">${n}</button>`).join('')}</div><div class="tw" id="lst"></div>`;fill()}
 function fill(){if(view==='clients')return fillC();const f=view==='facture',l=db.docs.filter(d=>d.type===view&&hit(d.numero,cli(d.clientId).nom,d.vehicule,d.imm)&&(flt==='tous'||(flt==='open')===OPEN.includes(d.statut))).reverse(),ed=['brouillon','envoye'];
  $('#lst').innerHTML=`<table><tr><th>N°</th><th>Client</th><th>Véhicule</th><th>Date</th><th>${f?'Échéance':'Validité'}</th><th class="n">Total (FCFA)</th>${f?'<th class="n">Reste à payer</th>':''}<th>Statut</th><th>Actions</th></tr>
- ${l.map(d=>`<tr><td><b>${d.numero}</b>${d.modifs&&d.modifs.length?`<br><small style="color:var(--mut)">modifiée le ${D(d.modifs[d.modifs.length-1].date)}</small>`:''}${d.by?`<br><small style="color:var(--mut)">par ${esc(d.by)}</small>`:''}</td><td>${esc(cli(d.clientId).nom)}</td><td>${esc(d.vehicule)} ${esc(d.imm||'')}</td><td>${D(d.date)}</td><td>${D(d.limite)}</td><td class="n">${F(tot(d).ttc)}</td>${f?`<td class="n">${d.statut==='annule'?'—':F(solde(d))}${d.paiements.map(p=>`<br><small>${D(p.date)} · ${F(p.m)} · ${esc(p.mode)}${p.by?' · '+esc(p.by):''}</small>`).join('')}</td>`:''}<td>${late(d)?'<span class="tag ko">En retard</span>':tag(d.statut)}</td>
+ ${l.map(d=>`<tr><td><b>${d.numero}</b>${d.modifs&&d.modifs.length?`<br><small style="color:var(--mut)">modifiée le ${D(d.modifs[d.modifs.length-1].date)}</small>`:''}${d.by?`<br><small style="color:var(--mut)">par ${esc(d.by)}</small>`:''}</td><td>${esc(cli(d.clientId).nom)}</td><td>${esc(d.vehicule)} ${esc(d.imm||'')}</td><td>${D(d.date)}</td><td>${D(d.limite)}</td><td class="n">${F(tot(d).ttc)}</td>${f?`<td class="n">${d.statut==='annule'?'—':F(solde(d))}${d.paiements.map(p=>`<br><small>${D(p.date)} · ${F(p.m)} · ${esc(p.mode)}${p.ref?' · réf. '+esc(p.ref):''}${p.by?' · '+esc(p.by):''}</small>`).join('')}</td>`:''}<td>${late(d)?'<span class="tag ko">En retard</span>':tag(d.statut)}</td>
  <td><button class="b s" onclick="voir(${d.id})">Voir / PDF</button>${!f&&ed.includes(d.statut)?`<button class="b s" onclick="editDevis(${d.id})">Modifier</button>`:''}${f&&(d.statut==='emise'||(d.statut==='payee'&&isA()))?`<button class="b s" onclick="editFacture(${d.id})">Modifier</button>`:''}${!f?`<button class="b s" onclick="dupDevis(${d.id})">Dupliquer</button>`:''}${d.statut==='brouillon'?`<button class="b s" onclick="setSt(${d.id},'envoye')">Marquer envoyé</button>`:''}${ed.includes(d.statut)?`<button class="b s" onclick="setSt(${d.id},'accepte')">Accepter</button>${isA()?`<button class="b s" onclick="setSt(${d.id},'annule')">Annuler</button>`:''}`:''}${d.statut==='accepte'?`<button class="b s" onclick="fact(${d.id})">Facturer</button>`:''}${f&&d.statut==='emise'?`<button class="b s" onclick="openPay(${d.id})">Encaisser</button>`:''}${f&&d.statut==='emise'&&can('annuler')?`<button class="b s" onclick="annulF(${d.id})">Annuler</button>`:''}</td></tr>`).join('')||`<tr><td colspan="${f?9:8}">Aucun résultat.</td></tr>`}</table>`}
 let editD=0,newF=0;
 function editDevis(id){const d=db.docs.find(x=>x.id===id);openDevis();editD=id;$('#dd h2').textContent='Modifier le devis '+d.numero;$('#d_ok').textContent=d.type==='facture'?'Enregistrer la facture':'Enregistrer le devis';$('#d_cli').value=d.clientId;$('#d_date').value=d.date||today();$('#d_num').value=d.numero||'';$('#d_veh').value=d.vehicule||'';$('#d_imm').value=d.imm||'';$('#d_obj').value=d.objet||'';SF.forEach(k=>$('#d_'+k).value=d[k]||0);$('#d_nb').value=d.nb||'';clrLn();d.lignes.forEach(l=>addLn(l));calc()}
@@ -273,7 +274,7 @@ function setSt(id,s){if(s==='annule'&&!isA()&&!can('annuler'))return toast(NOA);
 function fact(id){facturer(db.docs.find(d=>d.id===id));save();toast('Facture créée');go('facture')}
 let payId=0;function openPay(id){const d=db.docs.find(x=>x.id===id);payId=id;$('#p_info').textContent=`${d.numero} – reste à payer : ${F(solde(d))} FCFA`;$('#p_m').value=solde(d);dp.showModal()}
 function savePay(){const d=db.docs.find(x=>x.id===payId),m=parseInt($('#p_m').value);if(!(m>0&&m<=solde(d)))return toast('Montant invalide : il doit être compris entre 1 et le reste à payer');
- d.paiements.push({m,mode:$('#p_mode').value,date:today(),by:me.nom});if(solde(d)===0)d.statut='payee';save();dp.close();toast('Paiement enregistré');render()}
+ d.paiements.push({m,mode:$('#p_mode').value,date:today(),by:me.nom,ref:($('#p_ref').value||'').trim()});$('#p_ref').value='';if(solde(d)===0)d.statut='payee';save();dp.close();toast('Paiement enregistré');render()}
 
 let editC=0;
 function clients(){$('#m').innerHTML=`<div class="bar"><h2>Clients</h2><input class="sr" placeholder="Rechercher un client…" value="${esc(q)}" oninput="srch(this.value)"><button class="b" onclick="editClient(0)">+ Nouveau client</button></div><div class="tw" id="lst"></div>`;fill()}
@@ -876,7 +877,7 @@ nav .grp{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.5
 (function(){
  const n=document.querySelector('nav'),sh=document.createElement('div');sh.id='mores';document.body.appendChild(sh);
  const mb=document.createElement('button');mb.id='moreb';mb.dataset.v='more';mb.innerHTML='<i>⋯</i><span>Plus</span>';n.appendChild(mb);
- const items=()=>[['recap','📊','Récap',isA()],['emp','🧑‍🔧','Employés',isA()],['ent','🤝','Partenaires',isA()],['imp','📥','Importer',can('importer')],['act','📋','Activité',isA()],['reglages','⚙️','Réglages',isA()]].filter(x=>x[3]);
+ const items=()=>[['veh','🚗','Véhicules',1],['recap','📊','Récap',isA()],['emp','🧑‍🔧','Employés',isA()],['ent','🤝','Partenaires',isA()],['imp','📥','Importer',can('importer')],['act','📋','Activité',isA()],['reglages','⚙️','Réglages',isA()]].filter(x=>x[3]);
  const close=()=>sh.classList.remove('on');
  mb.onclick=e=>{e.stopPropagation();if(sh.classList.contains('on'))return close();sh.innerHTML=items().map(x=>`<button data-g="${x[0]}"><span>${x[1]}</span>${x[2]}</button>`).join('');sh.classList.add('on')};
  sh.onclick=e=>{const b=e.target.closest('button');if(b){close();go(b.dataset.g)}};
@@ -903,4 +904,47 @@ nav button{border-radius:8px}
 @media(max-width:700px){nav{background:#fff!important;border-top:1px solid #e6e8ec;box-shadow:0 -2px 12px #0b254514!important}nav button{color:#6b7280!important}nav button.on{background:none!important;color:#0b7fd6!important}}
 </style>
 <style>.card.start{display:none!important}</style>
+<script>(function(){
+const P=["Visible uniquement par","Les entreprises avec lesquelles","Choisis un fichier","Ces informations apparaissent","À chaque envoi d'un devis","Pour démarrer, créez","Connecté en tant que"];
+function clean(){document.querySelectorAll('#m p,#m .note,#m .mut,#m div').forEach(e=>{if(e.children.length>2||e.querySelector('input,select,textarea'))return;const t=(e.textContent||'').trim();if(t.length>20&&t.length<700&&P.some(x=>t.startsWith(x)))e.remove()})}
+const m=document.getElementById('m');if(m)new MutationObserver(clean).observe(m,{childList:true,subtree:true});clean();
+})()</script>
+<script>
+/* ---- À relancer (WhatsApp), Véhicules, rappel d'entretien ---- */
+(function(){
+ const by=v=>document.querySelector('nav button[data-v="'+v+'"]');
+ const tel=t=>{let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===9)d='221'+d;return d};
+ const wa=(t,msg)=>'https://wa.me/'+tel(t)+'?text='+encodeURIComponent(msg);
+ const sig='\n\nEntreprise Seny Mbow';
+ const jours=dt=>Math.floor((Date.now()-new Date(dt+'T12:00:00'))/864e5);
+ const key=d=>String(d.imm||d.vehicule||'').toUpperCase().replace(/[\s\-.]/g,'');
+ /* menu Véhicules */
+ const cb=by('clients');if(cb&&!by('veh')){const nb=cb.cloneNode(true);nb.dataset.v='veh';nb.innerHTML=nb.innerHTML.replace('👥','🚗').replace('Clients','Véhicules');nb.onclick=()=>go('veh');cb.after(nb)}
+ /* À relancer sur l'accueil */
+ function relances(){const t=today(),l=db.docs.filter(d=>d.type==='facture'&&d.statut==='emise'&&d.limite&&d.limite<t&&solde(d)>0).sort((a,b)=>a.limite<b.limite?-1:1);
+  if(!l.length)return;const tot=l.reduce((a,d)=>a+solde(d),0);
+  const rows=l.slice(0,6).map(d=>{const c=cli(d.clientId),j=jours(d.limite),m=`Bonjour ${c.nom}, nous vous rappelons que la facture ${d.numero} (reste à payer : ${F(solde(d))} FCFA) est arrivée à échéance le ${D(d.limite)}. Merci de bien vouloir régulariser. Nous restons à votre disposition.${sig}`;
+   return `<div class="rl"><div><b>${esc(c.nom)}</b><small>${esc(d.numero)} · ${j} jour${j>1?'s':''} de retard</small></div><strong>${F(solde(d))} FCFA</strong><span><a class="b s" target="_blank" rel="noopener" href="${wa(c.tel,m)}">WhatsApp</a>${can('encaisser')?`<button class="b s" onclick="openPay(${d.id})">Encaisser</button>`:''}</span></div>`}).join('');
+  const h=document.querySelector('#m h2');if(h)h.insertAdjacentHTML('afterend',`<div class="card rlc"><h3>À relancer <em>${l.length} facture${l.length>1?'s':''} · ${F(tot)} FCFA</em></h3>${rows}${l.length>6?`<button class="b s" onclick="go('facture')">Voir les ${l.length} factures</button>`:''}</div>`)}
+ /* Véhicules */
+ function groupes(){const g={};db.docs.filter(d=>d.statut!=='annule'&&key(d)).forEach(d=>{const k=key(d);(g[k]=g[k]||[]).push(d)});
+  return Object.entries(g).map(([k,a])=>{a.sort((x,y)=>x.date<y.date?-1:1);const last=a[a.length-1];return{k,a,last,imm:last.imm||'',veh:last.vehicule||'',c:cli(last.clientId),n:a.filter(d=>d.type==='facture').length,tot:a.filter(d=>d.type==='facture').reduce((s,d)=>s+tot(d).ttc,0),j:jours(last.date)}}).sort((x,y)=>x.last.date<y.last.date?1:-1)}
+ let vq='';
+ window.veh=function(){const L=groupes().filter(x=>!vq||(x.imm+' '+x.veh+' '+x.c.nom).toLowerCase().includes(vq.toLowerCase()));
+  $('#m').innerHTML=`<div class="bar"><h2>Véhicules</h2><input class="sr" placeholder="Rechercher une plaque, un véhicule, un client…" value="${esc(vq)}" oninput="vSrch(this.value)"></div><div class="tw" id="vl"></div>`;vFill(L)};
+ function vFill(L){document.getElementById('vl').innerHTML=`<table><tr><th>Plaque</th><th>Véhicule</th><th>Client</th><th>Passages</th><th>Dernier passage</th><th>Total facturé</th><th></th></tr>${L.map(x=>{const due=x.j>=180,m=`Bonjour ${x.c.nom}, votre véhicule ${x.veh} ${x.imm} est passé chez nous le ${D(x.last.date)}. Pensez à son prochain entretien (vidange, contrôle) : nous sommes à votre disposition pour fixer un rendez-vous.${sig}`;
+   return `<tr><td><b>${esc(x.imm||'—')}</b></td><td>${esc(x.veh)}</td><td>${esc(x.c.nom)}</td><td class="n">${x.a.length}</td><td>${D(x.last.date)} ${due?'<span class="tag wn">à recontacter</span>':''}</td><td class="n">${F(x.tot)}</td><td><button class="b s" onclick="vHist('${esc(x.k)}')">Historique</button>${due?`<a class="b s" target="_blank" rel="noopener" href="${wa(x.c.tel,m)}">Rappeler</a>`:''}</td></tr>`}).join('')||'<tr><td colspan="7">Aucun véhicule : renseignez la plaque dans vos devis et factures.</td></tr>'}</table>`}
+ window.vSrch=v=>{vq=v;vFill(groupes().filter(x=>!vq||(x.imm+' '+x.veh+' '+x.c.nom).toLowerCase().includes(vq.toLowerCase())))};
+ window.vHist=k=>{const x=groupes().find(g=>g.k===k);if(!x)return;let d=document.getElementById('vh');if(!d){d=document.createElement('dialog');d.id='vh';document.body.appendChild(d)}
+  d.innerHTML=`<h2>${esc(x.imm||'Véhicule')} <small style="font-weight:400;color:var(--mut)">${esc(x.veh)} · ${esc(x.c.nom)}</small></h2><table><tr><th>Date</th><th>Document</th><th>Travaux</th><th>Montant</th><th></th></tr>${x.a.slice().reverse().map(r=>`<tr><td>${D(r.date)}</td><td>${r.type==='facture'?'Facture':'Devis'} ${esc(r.numero)}</td><td>${esc(r.objet||'')}</td><td class="n">${F(tot(r).ttc)}</td><td><button class="b s" onclick="document.getElementById('vh').close();voir(${r.id})">Voir</button></td></tr>`).join('')}</table><div class="bar" style="margin-top:14px"><span style="flex:1"></span><button class="b" onclick="document.getElementById('vh').close()">Fermer</button></div>`;d.showModal()};
+ const r3=window.render;window.render=function(){if(view==='veh')return veh();const o=r3.apply(this,arguments);if(view==='dash'){try{relances()}catch(e){}}return o};
+ try{render=window.render}catch(x){}
+})();
+</script>
+<style>
+.rlc{margin:16px 0}.rlc h3{margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.rlc h3 em{font-style:normal;font-weight:500;font-size:13px;color:#c0572b}
+.rl{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e6e8ec}.rlc .rl b{font-size:15px;font-weight:600}.rl small{display:block;color:#6b7280}.rl span{display:flex;gap:6px}.rl a.b{text-decoration:none}
+@media(max-width:700px){nav button[data-v=veh]{display:none!important}.rl{grid-template-columns:1fr auto}.rl span{grid-column:1/-1}}
+#vh{border:0;border-radius:16px;padding:22px;max-width:min(720px,94vw);box-shadow:0 20px 60px #0004}#vh::backdrop{background:#0b254566}
+</style>
 </body></html>
