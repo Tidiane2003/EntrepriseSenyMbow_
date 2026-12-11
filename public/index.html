@@ -142,6 +142,16 @@ body.rail aside button:hover::after{content:attr(title);position:absolute;left:5
 @keyframes rot{to{transform:rotate(360deg)}}
 .lgh{min-height:0}.lgh h1{margin-bottom:0}
 @media(max-width:900px){.lg .mas{width:220px;margin-top:6px}}
+
+/* ===== Lisibilité renforcée : plateforme ===== */
+main{color:var(--b1)}main h2{font-weight:800}main h3{font-weight:800}
+td{font-size:14.5px;color:var(--b1)}td b{font-weight:800}
+.mut,small,.card span{color:var(--b2)!important;font-weight:600}
+.card b{font-weight:800}
+.btn.s{font-weight:700;border-color:#7d8aa0;color:var(--b1)}
+th{font-size:13px!important;font-weight:800!important;color:var(--b1)!important;letter-spacing:.03em}
+[data-theme=dark] th{background:#2a303c!important;color:#fff!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) th{background:#2a303c!important;color:#fff!important}}
 </style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
