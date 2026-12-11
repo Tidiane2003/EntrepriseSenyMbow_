@@ -187,6 +187,13 @@ main tr:nth-child(even) td{background:#e6eefa}main td{background:#fff}
 [data-theme=dark] main td{background:#121620}[data-theme=dark] main tr:nth-child(even) td{background:#1d2535}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) main td{background:#121620}:root:not([data-theme]) main tr:nth-child(even) td{background:#1d2535}}
 main table{border:2px solid #0B2545}[data-theme=dark] main table{border-color:#e5e7eb}
+
+.btn{background:#0a62b8!important;color:#fff!important}.btn:hover{background:#084f93!important}.btn.s{background:#fff!important;color:#000!important}
+[data-theme=dark] .btn.s{background:#121620!important;color:#fff!important}
+main summary,main summary *{color:#0a4f99!important;font-weight:700}[data-theme=dark] main summary,[data-theme=dark] main summary *{color:#8fd2ff!important}
+.warn{background:#fff1d6;color:#5a2e00!important;border-color:#e59a3a}.warn *{color:#5a2e00!important}
+[data-theme=dark] .warn{background:#5a3300;border-color:#ffb066}[data-theme=dark] .warn,[data-theme=dark] .warn *{color:#fff!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .btn.s{background:#121620!important;color:#fff!important}:root:not([data-theme]) .warn{background:#5a3300}:root:not([data-theme]) .warn,:root:not([data-theme]) .warn *{color:#fff!important}:root:not([data-theme]) main summary,:root:not([data-theme]) main summary *{color:#8fd2ff!important}}
 </style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
