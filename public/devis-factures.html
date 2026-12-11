@@ -1014,4 +1014,27 @@ nav button{font-size:15px}
 [data-dark] #m td,[data-dark] #m h2{color:#0b1220}
 </style>
 <style>@media(min-width:701px){nav button{color:#111827!important}nav button.on{color:#0a62b8!important}nav .grp{color:#3d4859!important}}</style>
+<style>
+/* ===== Contraste maximal (noir pur / blanc pur) + tableaux à lignes alternées ===== */
+#m,#m *:not(.tag):not(button):not(a.b):not(th):not(.okc b):not(.koc b){color:#000}
+#m .card span,#m small,#m .mut,#m label,#m .cinfo,#m .ch small,#m td,#m td *,#m h2,#m h3{color:#000!important}
+#m td{background:#fff;border-bottom:1px solid #8d99ad!important;font-size:15px}
+#m tr:nth-child(even) td{background:#e6eefa}
+#m table{border:2px solid #0B2545!important;border-radius:10px;overflow:hidden}
+#m th{background:#0B2545!important;color:#fff!important;font-size:14px!important;font-weight:800!important;border:0!important}
+#m .card{border:1.5px solid #6b778b!important;background:#fff}
+#m .card>b{font-size:32px;line-height:1.1;font-weight:800;color:#000}
+#m .okc>b{color:#0b6b36!important}#m .koc>b{color:#a31d14!important}
+#m input,#m select,#m textarea,dialog input,dialog select,dialog textarea{border:1.5px solid #4b5568!important;color:#000!important;background:#fff}
+dialog label,dialog h2,dialog h3{color:#000!important;font-weight:700}
+#m .b.s,#m button.s{border:1.5px solid #0f172a!important;color:#000!important;background:#fff}
+#m .tag{border:1px solid currentColor}
+nav button{color:#000!important}nav button.on{color:#0a4f99!important}nav .grp{color:#374151!important}
+/* sombre (inversion) : texte noir => blanc pur, en-tête clair => texte noir */
+[data-dark] #m th{background:#0B2545!important;color:#fff!important}
+[data-dark] #m table{border-color:#e5e7eb!important}
+[data-dark] #m tr:nth-child(even) td{background:#dbe2ee}
+[data-dark] .sh,[data-dark] .sh *{color:revert}
+html[data-fs="1"] body{zoom:1.12}html[data-fs="2"] body{zoom:1.25}
+</style>
 </body></html>

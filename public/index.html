@@ -152,6 +152,41 @@ td{font-size:14.5px;color:var(--b1)}td b{font-weight:800}
 th{font-size:13px!important;font-weight:800!important;color:var(--b1)!important;letter-spacing:.03em}
 [data-theme=dark] th{background:#2a303c!important;color:#fff!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) th{background:#2a303c!important;color:#fff!important}}
+
+/* ===== Contraste maximal : noir pur (clair) / blanc pur (sombre) ===== */
+:root{--b1:#000;--b2:#000;--b3:#111827;--ln:#8d97a8}
+body,main,main *{color:#000}
+main .mut,main small,main .card span,main label,main td,main th{color:#000!important}
+main th{background:#0B2545!important;color:#fff!important}
+.card{border:1px solid #6b778b}.card b{font-size:34px;line-height:1.1;font-weight:800;color:#000}
+.kt .card span{font-size:15px;font-weight:700}
+.kt .okc b,.cards .okc b{color:#0b6b36}.kt .koc b,.cards .koc b{color:#a31d14}
+table{border:1px solid #6b778b}td{border-bottom:1px solid #b5bdca;padding:11px 12px}
+aside,aside *{color:#000}aside button.on,aside button.on *{color:#0a4f99}aside .sec{color:#374151!important}
+input,select{border:1.5px solid #5b6577;color:#000;font-size:15px}
+.btn.s{border:1.5px solid #111827;color:#000}
+[data-theme=dark]{--b9:#07080b;--b8:#121620;--b7:#222a38;--b6:#8fd2ff;--b3:#fff;--b2:#fff;--b1:#fff;--ln:#5b667a}
+[data-theme=dark] body,[data-theme=dark] main,[data-theme=dark] main *,[data-theme=dark] aside,[data-theme=dark] aside *{color:#fff}
+[data-theme=dark] main .mut,[data-theme=dark] main small,[data-theme=dark] main .card span,[data-theme=dark] main label,[data-theme=dark] main td{color:#fff!important}
+[data-theme=dark] main th{background:#e5e7eb!important;color:#000!important}
+[data-theme=dark] aside button.on,[data-theme=dark] aside button.on *{color:#8fd2ff}[data-theme=dark] aside .sec{color:#cbd5e1!important}
+[data-theme=dark] .card{border-color:#5b667a;background:#121620}[data-theme=dark] .card b{color:#fff}
+[data-theme=dark] .kt .okc b{color:#4ade80}[data-theme=dark] .kt .koc b{color:#ff8a80}
+[data-theme=dark] table{border-color:#5b667a}[data-theme=dark] td{border-bottom-color:#3a4356}
+[data-theme=dark] input,[data-theme=dark] select{border-color:#8b96a8;color:#fff;background:#121620}[data-theme=dark] .btn.s{border-color:#e5e7eb;color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--b9:#07080b;--b8:#121620;--b7:#222a38;--b6:#8fd2ff;--b3:#fff;--b2:#fff;--b1:#fff;--ln:#5b667a}
+:root:not([data-theme]) body,:root:not([data-theme]) main,:root:not([data-theme]) main *,:root:not([data-theme]) aside,:root:not([data-theme]) aside *{color:#fff}
+:root:not([data-theme]) main th{background:#e5e7eb!important;color:#000!important}
+:root:not([data-theme]) aside button.on,:root:not([data-theme]) aside button.on *{color:#8fd2ff}
+:root:not([data-theme]) .card{background:#121620;border-color:#5b667a}:root:not([data-theme]) .kt .okc b{color:#4ade80}:root:not([data-theme]) .kt .koc b{color:#ff8a80}
+:root:not([data-theme]) input,:root:not([data-theme]) select{border-color:#8b96a8;color:#fff;background:#121620}}
+/* taille du texte */
+html[data-fs="1"] main,html[data-fs="1"] aside{zoom:1.12}html[data-fs="2"] main,html[data-fs="2"] aside{zoom:1.25}
+
+main tr:nth-child(even) td{background:#e6eefa}main td{background:#fff}
+[data-theme=dark] main td{background:#121620}[data-theme=dark] main tr:nth-child(even) td{background:#1d2535}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) main td{background:#121620}:root:not([data-theme]) main tr:nth-child(even) td{background:#1d2535}}
+main table{border:2px solid #0B2545}[data-theme=dark] main table{border-color:#e5e7eb}
 </style></head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -171,7 +206,7 @@ async function out(){await api('logout','POST').catch(()=>0);S=null;view='';auth
 function shell(){const A=S.user.role==='admin',IC={ov:'📊',devis:'🧾',users:'👥',save:'💾',log:'📋',acct:'👤'},b=(v,t,d='')=>`<button data-v="${v}" onclick="nav('${v}')" title="${t.replace(/&amp;/g,'&').replace(/<[^>]*>/g,'')}"><span class="ni">${IC[v]||'🏢'}</span><span class="nt">${t}</span>${d.includes('class="dot"')?d:''}</button>`;$('#app').innerHTML=`<div class="shell"><header class="mbar"><button onclick="menu(1)" aria-label="Menu">☰</button><img src="icon.svg" alt=""><b id="mt">ESMB AUTOMOBILE</b></header><aside><div class="logo"><img src="icon.svg" alt=""><span class="nt">ESMB<br>AUTOMOBILE</span></div>${A?b('ov','Vue d\'ensemble'):''}${hasApp()?b('devis','Devis &amp; Factures'):''}${(()=>{const l=S.companies.map((c,i)=>A||c.id!==1?b('c'+c.id,esc(c.name),`<i style="background:${SH[i%SH.length]}"></i>`):'').join('');return S.companies.every(c=>c.id===1)?'':l?'<div class="sec">Entreprises</div>'+l:''})()}${A?'<div class="sec">Administration</div>'+b('users','Utilisateurs &amp; accès')+b('save','Sauvegardes &amp; exports',bkAge()>=7?'<u class="dot"></u>':'')+b('log','Journal d\'activité'):''}<span style="flex:1"></span><small style="padding:0 12px">${esc(S.user.name)}</small>${b('acct','Mon compte')}<button onclick="out()" title="Déconnexion"><span class="ni">⏻</span><span class="nt">Déconnexion</span></button></aside><main id="main"></main></div><div id="bd" onclick="menu(0)"></div><div id="t"></div>`;nav(view)}
 const menu=o=>{const a=document.querySelector('aside'),d=$('#bd');if(a)a.classList.toggle('open',!!o);if(d)d.classList.toggle('on',!!o)};
 async function nav(v){view=v;menu(0);document.querySelectorAll('aside button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));{const on=document.querySelector('aside button.on'),t=$('#mt');if(t)t.textContent=on?(on.querySelector('.nt')||on).textContent.trim():'ESMB AUTOMOBILE'}const c=S.companies.find(c=>'c'+c.id===v),A=S.user.role==='admin';let h;try{h=v==='ov'&&A?await ov():v==='users'&&A?await users():v==='log'&&A?await logv():v==='devis'&&hasApp()?appFrame():v==='save'&&A?await savev():v==='acct'?acct():c?company(c):'<p class="mut">Aucune entreprise attribuée pour le moment. Demandez l\'accès à votre administrateur.</p>'}catch(x){h=esc(x.message)}$('#main').classList.toggle('full',v==='devis'&&hasApp());document.body.classList.toggle('rail',v==='devis'&&hasApp());$('#main').innerHTML=h}
-async function ov(){const us=await api('users');return `<h2>Vue d\'ensemble</h2><div class="cards"><div class="card"><b>${us.length}</b><span>Utilisateurs</span></div></div><div class="cards">${S.companies.map((c,i)=>`<div class="card" style="border-top:3px solid ${SH[i%SH.length]};cursor:pointer" onclick="nav('c${c.id}')"><b style="font-size:18px">${esc(c.name)}</b><span>${esc(c.activity)}</span><p><small>${c.kpi.slice(0,4).map(k=>esc(k.l)+': '+esc(k.v)).join('<br>')}</small></p></div>`).join('')}</div>`}
+async function ov(){const us=await api('users');return `<h2>Vue d\'ensemble</h2><div class="cards"><div class="card"><b>${us.length}</b><span>Utilisateurs</span></div></div>${S.companies.map((c,i)=>`<h3 style="margin-top:28px">${esc(c.name)} <span class="mut" style="font-weight:600">· ${esc(c.activity)}</span></h3><div class="cards kt">${c.kpi.slice(0,6).map(k=>`<div class="card ${/impay|retard/i.test(k.l)?'koc':/encaiss/i.test(k.l)?'okc':''}" style="cursor:pointer" onclick="nav('devis')"><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('')}</div>`).join('')}`}
 async function addCo(){try{await api('companies','POST',{name:$('#nn').value,activity:$('#na').value,url:$('#nl').value});await boot();nav('ov')}catch(x){toast(x.message)}}
 const kr=k=>`<div class="kr"><input value="${esc(k.l)}" placeholder="Libellé"><input value="${esc(k.v)}" placeholder="Valeur"></div>`;
 const addK=()=>$('#ke').insertAdjacentHTML('beforeend',kr({l:'',v:''}));
@@ -209,10 +244,14 @@ const THS=[['auto','Automatique (selon l\'appareil)'],['light','Clair'],['dark',
 const thGet=()=>{try{return localStorage.getItem('theme')||'auto'}catch{return'auto'}};
 const thApply=t=>{const r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t)};
 const isDk=()=>{const t=document.documentElement.getAttribute('data-theme');return t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches)};
-const thFrame=()=>{document.querySelectorAll('iframe.app').forEach(f=>{try{f.contentDocument.documentElement.toggleAttribute('data-dark',isDk())}catch{}})};
+const thFrame=()=>{document.querySelectorAll('iframe.app').forEach(f=>{try{const d=f.contentDocument.documentElement;d.toggleAttribute('data-dark',isDk());const z=fsGet();if(z==='0')d.removeAttribute('data-fs');else d.setAttribute('data-fs',z)}catch{}})};
+const fsGet=()=>{try{return localStorage.getItem('fs')||'0'}catch{return'0'}};
+const fsApply=v=>{if(v==='0')document.documentElement.removeAttribute('data-fs');else document.documentElement.setAttribute('data-fs',v)};
+const fsSet=v=>{try{localStorage.setItem('fs',v)}catch{}fsApply(v);thFrame();toast('Enregistré')};
+fsApply(fsGet());
 const thSet=t=>{try{localStorage.setItem('theme',t)}catch{}thApply(t);thFrame();toast('Thème enregistré')};
 thApply(thGet());
-const acct=()=>`<h2>Mon compte</h2><p class="mut">${esc(S.user.name)} · ${esc(S.user.email)} · ${S.user.role==='admin'?'administrateur':'membre'}</p>${S.user.role!=='admin'&&!hasApp()?'<p style="font-size:32px;margin:12px 0" title="Aucun accès">🔒</p>':''}<h3>Apparence</h3><div class="kr" style="grid-template-columns:minmax(200px,320px)"><select onchange="thSet(this.value)">${THS.map(([v,t])=>`<option value="${v}"${v===thGet()?' selected':''}>${t}</option>`).join('')}</select></div>${S.user.role==='admin'?'<h3>Changer le mot de passe</h3><div class="kr"><input id="pc" type="password" placeholder="Mot de passe actuel"><input id="pn" type="password" placeholder="Nouveau mot de passe"></div><p><button class="btn" onclick="chPw()">Changer le mot de passe</button></p>':'<h3>Mot de passe</h3><p class="mut" title="Géré par l\'administrateur">🔒</p>'}`;
+const acct=()=>`<h2>Mon compte</h2><p class="mut">${esc(S.user.name)} · ${esc(S.user.email)} · ${S.user.role==='admin'?'administrateur':'membre'}</p>${S.user.role!=='admin'&&!hasApp()?'<p style="font-size:32px;margin:12px 0" title="Aucun accès">🔒</p>':''}<h3>Apparence</h3><div class="kr" style="grid-template-columns:repeat(2,minmax(180px,260px))"><select onchange="thSet(this.value)">${THS.map(([v,t])=>`<option value="${v}"${v===thGet()?' selected':''}>${t}</option>`).join('')}</select><select onchange="fsSet(this.value)" title="Taille du texte">${[['0','Texte normal'],['1','Texte grand'],['2','Texte très grand']].map(([v,t])=>`<option value="${v}"${v===fsGet()?' selected':''}>${t}</option>`).join('')}</select></div>${S.user.role==='admin'?'<h3>Changer le mot de passe</h3><div class="kr"><input id="pc" type="password" placeholder="Mot de passe actuel"><input id="pn" type="password" placeholder="Nouveau mot de passe"></div><p><button class="btn" onclick="chPw()">Changer le mot de passe</button></p>':'<h3>Mot de passe</h3><p class="mut" title="Géré par l\'administrateur">🔒</p>'}`;
 async function chPw(){try{await api('password','POST',{current:$('#pc').value,next:$('#pn').value});$('#pc').value=$('#pn').value='';toast('Mot de passe modifié')}catch(x){toast(x.message)}}
 boot();
 </script></body></html>
