@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0B2545"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Devis Mbow">
 <style>
 :root{--navy:#0B2545;--n2:#13315C;--bg:#f6f8fb;--card:#fff;--pale:#EEF2F8;--line:#d5dbe6;--ink:#1a1f2b;--mut:#5b6577;--ok:#1b7f4b;--ko:#b3261e;--wa:#1f9d55;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1420;--card:#172033;--pale:#1d2a44;--line:#2c3a57;--ink:#e8edf6;--mut:#9aa7bf;--navy:#2a4a85;--n2:#3a5f9f}}
+
 :root[data-theme="dark"]{--bg:#0e1420;--card:#172033;--pale:#1d2a44;--line:#2c3a57;--ink:#e8edf6;--mut:#9aa7bf;--navy:#2a4a85;--n2:#3a5f9f}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
 body{margin:0;font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;min-height:100vh}
@@ -87,8 +87,10 @@ textarea{font:12px monospace;width:100%;padding:8px;border:1px solid var(--line)
 <label>Objet</label><input id="d_obj" placeholder="Remplacement, révision…"><label>Fournitures</label><div id="lns"></div><button class="b s" onclick="addLn()">+ Ajouter une ligne</button>
 <label>Mécanique (les pièces)</label><div id="lns_meca"></div><button class="b s" onclick="addLn(null,'meca')">+ Ajouter une ligne</button>
 <div class="g2"><div><label>Petites fournitures mécanique (FCFA)</label><input id="d_pfm" type="number" min="0" value="0"></div><div><label>Main d'œuvre mécanique (FCFA)</label><input id="d_mom" type="number" min="0" value="0"></div></div>
-<label>Peinture (complète)</label><div id="lns_peint"></div><button class="b s" onclick="addLn(null,'peint')">+ Ajouter une ligne</button>
+<label>Peinture</label><input id="d_zp" list="zl_p" placeholder="Zone peinte : complète, capot, pare-chocs avant, aile gauche…"><datalist id="zl_p"><option value="complète"><option value="capot"><option value="pare-chocs avant"><option value="pare-chocs arrière"><option value="portière"><option value="aile"><option value="toit"><option value="coffre"><option value="retouches"></datalist><div id="lns_peint"></div><button class="b s" onclick="addLn(null,'peint')">+ Ajouter une ligne</button>
 <div class="g2"><div><label>Petites fournitures peinture (FCFA)</label><input id="d_pfp" type="number" min="0" value="0"></div><div><label>Main d'œuvre peinture (FCFA)</label><input id="d_mop" type="number" min="0" value="0"></div></div>
+<label>Tapisserie</label><input id="d_zt" list="zl_t" placeholder="Zone : sièges, plafond, tableau de bord, portières…"><datalist id="zl_t"><option value="sièges"><option value="plafond"><option value="tableau de bord"><option value="portières"><option value="tapis de sol"><option value="complète"></datalist><div id="lns_tap"></div><button class="b s" onclick="addLn(null,'tap')">+ Ajouter une ligne</button>
+<div class="g2"><div><label>Petites fournitures tapisserie (FCFA)</label><input id="d_pft" type="number" min="0" value="0"></div><div><label>Main d'œuvre tapisserie (FCFA)</label><input id="d_mot" type="number" min="0" value="0"></div></div>
 <label>NB (facultatif)</label><textarea id="d_nb" rows="2" placeholder="Ex. : 1re avance…, 2e avance…"></textarea>
 <div class="g2"><div><label>Petites fournitures (FCFA)</label><input id="d_pf" type="number" min="0" value="0"></div><div><label>Main d'œuvre (FCFA)</label><input id="d_mo" type="number" min="0" value="0"></div></div>
 <div class="tot" id="d_tot"></div><div class="bar"><span style="flex:1"></span><button class="b s" onclick="dd.close()">Annuler</button><button class="b" id="d_ok" onclick="saveDevis()">Créer le devis</button></div></dialog>
@@ -140,7 +142,7 @@ const _tI=t=>{const s=String(t||'');return /(enregistr|cré|synchronis|envoy|cop
 const cli=id=>db.clients.find(c=>c.id===id)||{nom:'?'};
 
 /* ---- Règles métier (calculs, numérotation, facturation, paiement) ---- */
-const modeDoc=d=>d.mode||cli(d.clientId).type||'entreprise',tot=d=>{const h=d.lignes.reduce((a,l)=>a+l.q*l.pu,0)+(d.pf||0)+(d.mo||0)+(d.pfm||0)+(d.mom||0)+(d.pfp||0)+(d.mop||0);if(modeDoc(d)==='particulier')return{h,t:0,ttc:h};const t=Math.round(h*(Number(E.tva ?? 18)/100));return{h,t,ttc:h+t}};
+const modeDoc=d=>d.mode||cli(d.clientId).type||'entreprise',tot=d=>{const h=d.lignes.reduce((a,l)=>a+l.q*l.pu,0)+(d.pf||0)+(d.mo||0)+(d.pfm||0)+(d.mom||0)+(d.pfp||0)+(d.mop||0)+(d.pft||0)+(d.mot||0);if(modeDoc(d)==='particulier')return{h,t:0,ttc:h};const t=Math.round(h*(Number(E.tva ?? 18)/100));return{h,t,ttc:h+t}};
 const solde=d=>tot(d).ttc-d.paiements.reduce((a,p)=>a+p.m,0);
 function yOf(dt){const y=+String(dt||'').slice(0,4);return y>=2000&&y<=2100?y:new Date().getFullYear()}
 function taken(n,id){return db.docs.some(d=>d.numero===n&&d.id!==id)}
@@ -264,12 +266,12 @@ function fill(){if(view==='clients')return fillC();const f=view==='facture',l=db
  ${l.map(d=>`<tr><td><b>${d.numero}</b>${d.modifs&&d.modifs.length?`<br><small style="color:var(--mut)">modifiée le ${D(d.modifs[d.modifs.length-1].date)}</small>`:''}${d.by?`<br><small style="color:var(--mut)">par ${esc(d.by)}</small>`:''}</td><td><a href="#" class="cl" onclick="cRecap(${d.clientId});return false">${esc(cli(d.clientId).nom)}</a></td><td>${esc(d.vehicule)} ${esc(d.imm||'')}</td><td>${D(d.date)}</td><td>${D(d.limite)}</td><td class="n">${F(tot(d).ttc)}</td>${f?`<td class="n">${d.statut==='annule'?'—':F(solde(d))}${d.paiements.map(p=>`<br><small>${D(p.date)} · ${F(p.m)} · ${esc(p.mode)}${p.ref?' · réf. '+esc(p.ref):''}${p.by?' · '+esc(p.by):''}</small>`).join('')}</td>`:''}<td>${late(d)?'<span class="tag ko">En retard</span>':tag(d.statut)}</td>
  <td><button class="b s" onclick="voir(${d.id})">Voir / PDF</button>${!f&&ed.includes(d.statut)?`<button class="b s" onclick="editDevis(${d.id})">Modifier</button>`:''}${f&&(d.statut==='emise'||(d.statut==='payee'&&isA()))?`<button class="b s" onclick="editFacture(${d.id})">Modifier</button>`:''}${!f?`<button class="b s" onclick="dupDevis(${d.id})">Dupliquer</button>`:''}${d.statut==='brouillon'?`<button class="b s" onclick="setSt(${d.id},'envoye')">Marquer envoyé</button>`:''}${ed.includes(d.statut)?`<button class="b s" onclick="setSt(${d.id},'accepte')">Accepter</button>${isA()?`<button class="b s" onclick="setSt(${d.id},'annule')">Annuler</button>`:''}`:''}${d.statut==='accepte'?`<button class="b s" onclick="fact(${d.id})">Facturer</button>`:''}${f&&d.statut==='emise'?`<button class="b s" onclick="openPay(${d.id})">Encaisser</button>`:''}${f&&d.statut==='emise'&&can('annuler')?`<button class="b s" onclick="annulF(${d.id})">Annuler</button>`:''}</td></tr>`).join('')||`<tr><td colspan="${f?9:8}">—</td></tr>`}</table>`}
 let editD=0,newF=0;
-function editDevis(id){const d=db.docs.find(x=>x.id===id);openDevis();editD=id;$('#dd h2').textContent='Modifier le devis '+d.numero;$('#d_ok').textContent=d.type==='facture'?'Enregistrer la facture':'Enregistrer le devis';$('#d_cli').value=d.clientId;$('#d_date').value=d.date||today();$('#d_num').value=d.numero||'';$('#d_veh').value=d.vehicule||'';$('#d_imm').value=d.imm||'';$('#d_obj').value=d.objet||'';SF.forEach(k=>$('#d_'+k).value=d[k]||0);$('#d_nb').value=d.nb||'';clrLn();d.lignes.forEach(l=>addLn(l));calc()}
+function editDevis(id){const d=db.docs.find(x=>x.id===id);openDevis();editD=id;$('#dd h2').textContent='Modifier le devis '+d.numero;$('#d_ok').textContent=d.type==='facture'?'Enregistrer la facture':'Enregistrer le devis';$('#d_cli').value=d.clientId;$('#d_date').value=d.date||today();$('#d_num').value=d.numero||'';$('#d_veh').value=d.vehicule||'';$('#d_imm').value=d.imm||'';$('#d_obj').value=d.objet||'';SF.forEach(k=>$('#d_'+k).value=d[k]||0);$('#d_zp').value=d.zp||'';$('#d_zt').value=d.zt||'';$('#d_nb').value=d.nb||'';clrLn();d.lignes.forEach(l=>addLn(l));calc()}
 function openFacture(){if(!can('facturer'))return toast("Non autorisé : demande à l'administrateur");openDevis();if(!dd.open)return;newF=1;$('#dd h2').textContent='Nouvelle facture';$('#d_ok').textContent='Créer la facture'}
 function creerFacture(o){const f={id:db.nid++,type:'facture',numero:o.numero||nextNum('facture',o.date),statut:'emise',date:today(),limite:add(o.date||today(),30),paiements:[],sent:[],by:me?me.nom:'',mode:cli(o.clientId).type||'entreprise',...o};db.docs.push(f);return f}
 function editFacture(id){const d=db.docs.find(x=>x.id===id);if(!d||d.type!=='facture')return;if(d.statut==='payee'&&!isA())return toast(NOA);editDevis(id);if(dd.open&&editD===id)$('#dd h2').textContent='Modifier la facture '+d.numero}
 function annulF(id){const d=db.docs.find(x=>x.id===id);if(!d||d.type!=='facture'||d.statut!=='emise')return;if(!can('annuler'))return toast("Non autorisé : demande à l'administrateur");if(d.paiements.length)return toast('Impossible : des paiements ont déjà été encaissés sur cette facture');if(!confirm('Annuler la facture '+d.numero+' ? Elle restera dans la liste avec le statut « Annulé » et son numéro ne sera pas réutilisé.'))return;d.statut='annule';d.annule={date:today(),by:me?me.nom:''};save();act('annule','Annulé : Facture '+d.numero+' – '+(cli(d.clientId).nom||''),tot(d).ttc);toast('Facture annulée');render()}
-function dupDevis(id){const d=db.docs.find(x=>x.id===id);creerDevis({clientId:d.clientId,vehicule:d.vehicule,imm:d.imm,objet:d.objet,pf:d.pf,mo:d.mo,pfm:d.pfm,mom:d.mom,pfp:d.pfp,mop:d.mop,nb:d.nb,lignes:JSON.parse(JSON.stringify(d.lignes))});save();toast('Devis dupliqué (nouveau brouillon)');render()}
+function dupDevis(id){const d=db.docs.find(x=>x.id===id);creerDevis({clientId:d.clientId,vehicule:d.vehicule,imm:d.imm,objet:d.objet,pf:d.pf,mo:d.mo,pfm:d.pfm,mom:d.mom,pfp:d.pfp,mop:d.mop,pft:d.pft,mot:d.mot,zp:d.zp,zt:d.zt,nb:d.nb,lignes:JSON.parse(JSON.stringify(d.lignes))});save();toast('Devis dupliqué (nouveau brouillon)');render()}
 function setSt(id,s){if(s==='annule'&&!isA()&&!can('annuler'))return toast(NOA);db.docs.find(d=>d.id===id).statut=s;save();render();if(s==='accepte')openSend(id,'accepte')}
 function fact(id){facturer(db.docs.find(d=>d.id===id));save();toast('Facture créée');go('facture')}
 let payId=0;function openPay(id){const d=db.docs.find(x=>x.id===id);payId=id;$('#p_info').textContent=`${d.numero} – reste à payer : ${F(solde(d))} FCFA`;$('#p_m').value=solde(d);dp.showModal()}
@@ -284,13 +286,13 @@ function editClient(id){const c=id?cli(id):{};editC=id;$('#dc h2').textContent=i
 function saveClient(){const nom=$('#c_nom').value.trim(),type=$('#c_type').value;if(!type)return toast('Choisis : particulier ou entreprise');if(!nom)return toast('Le nom est obligatoire');const o={nom,type,tel:$('#c_tel').value,mail:$('#c_mail').value,adr:$('#c_adr').value,ninea:type==='entreprise'?$('#c_nin').value:''};
  if(editC)Object.assign(cli(editC),o);else db.clients.push({id:db.nid++,...o});save();dc.close();toast('Client enregistré');render()}
 function openDevis(){
- editD=0;newF=0;$('#dd h2').textContent='Nouveau devis';$('#d_ok').textContent='Créer le devis';$('#d_date').value=today();$('#d_num').value='';$('#d_num').disabled=!isA();$('#d_cli').innerHTML=db.clients.map(c=>`<option value="${c.id}">${esc(c.nom)}</option>`).join('');['d_veh','d_imm','d_obj'].forEach(i=>$('#'+i).value='');SF.forEach(k=>$('#d_'+k).value=0);$('#d_nb').value='';clrLn();addLn();calc();dd.showModal()}
-const SF=['pf','mo','pfm','mom','pfp','mop'];const SEC={meca:'Mécanique (les pièces)',peint:'Peinture (complète)'};function clrLn(){['#lns','#lns_meca','#lns_peint'].forEach(k=>$(k).innerHTML='')}
+ editD=0;newF=0;$('#dd h2').textContent='Nouveau devis';$('#d_ok').textContent='Créer le devis';$('#d_date').value=today();$('#d_num').value='';$('#d_num').disabled=!isA();$('#d_cli').innerHTML=db.clients.map(c=>`<option value="${c.id}">${esc(c.nom)}</option>`).join('');['d_veh','d_imm','d_obj'].forEach(i=>$('#'+i).value='');SF.forEach(k=>$('#d_'+k).value=0);$('#d_zp').value='';$('#d_zt').value='';$('#d_nb').value='';clrLn();addLn();calc();dd.showModal()}
+const SF=['pf','mo','pfm','mom','pfp','mop','pft','mot'];const SEC={meca:'Mécanique (les pièces)',peint:'Peinture',tap:'Tapisserie'};const secT=(k,d)=>{const z=k==='peint'?d.zp:k==='tap'?d.zt:'';return SEC[k]+(z?' – '+z:'')};function clrLn(){['#lns','#lns_meca','#lns_peint','#lns_tap'].forEach(k=>$(k).innerHTML='')}
 function addLn(l,sec){sec=(l&&l.s)||sec||'';const e=document.createElement('div');e.className='ln';e.dataset.s=sec;e.innerHTML=`<input placeholder="Désignation" value="${esc(l&&l.d||'')}"><input type="text" inputmode="text" maxlength="6" title="Quantité, ou x" value="${l&&l.x?'x':(l&&l.q||1)}"><input type="number" min="0" placeholder="Prix unitaire" value="${l&&l.pu||''}"><button class="b s" onclick="this.parentNode.remove();calc()">×</button>`;e.querySelectorAll('input').forEach(i=>i.oninput=calc);$(sec?'#lns_'+sec:'#lns').append(e)}
 const nn=v=>Math.max(0,Math.round(+v||0));const lignes=()=>[...document.querySelectorAll('.ln')].map(r=>{const i=r.querySelectorAll('input');const qv=i[1].value.trim().toLowerCase(),o={d:i[0].value.trim(),q:Math.max(1,parseInt(qv)||1),pu:nn(i[2].value)};if(qv==='x'||qv==='×')o.x=1;if(r.dataset.s)o.s=r.dataset.s;return o}).filter(l=>l.d);
 SF.forEach(k=>$('#d_'+k).oninput=()=>calc());
 function calc(){const h=lignes().reduce((a,l)=>a+l.q*l.pu,0)+SF.reduce((a,k)=>a+nn($('#d_'+k).value),0),p=cli(+$('#d_cli').value).type==='particulier',t=p?0:Math.round(h*(Number(E.tva ?? 18)/100));$('#d_tot').textContent=p?`Particulier · MONTANT TOTAL ${F(h)} FCFA (prix final)`:`Entreprise · HTVA ${F(h)} · TVA ${Number(E.tva ?? 18)} % ${F(t)} · TTC ${F(h+t)} FCFA`}
-function saveDevis(){const l=lignes();if(!l.length)return toast('Ajoute au moins une ligne');const o={clientId:+$('#d_cli').value,date:$('#d_date').value||today(),vehicule:$('#d_veh').value,imm:$('#d_imm').value,objet:$('#d_obj').value,...Object.fromEntries(SF.map(k=>[k,nn($('#d_'+k).value)])),nb:$('#d_nb').value.trim(),lignes:l,mode:cli(+$('#d_cli').value).type||'entreprise'};
+function saveDevis(){const l=lignes();if(!l.length)return toast('Ajoute au moins une ligne');const o={clientId:+$('#d_cli').value,date:$('#d_date').value||today(),vehicule:$('#d_veh').value,imm:$('#d_imm').value,objet:$('#d_obj').value,...Object.fromEntries(SF.map(k=>[k,nn($('#d_'+k).value)])),zp:$('#d_zp').value.trim(),zt:$('#d_zt').value.trim(),nb:$('#d_nb').value.trim(),lignes:l,mode:cli(+$('#d_cli').value).type||'entreprise'};
  const ex=editD?db.docs.find(d=>d.id===editD):null,isF=!!(ex&&ex.type==='facture');
  const nm=isA()?$('#d_num').value.trim():'';if(ex&&isA()&&!nm)return toast('Le numéro ne peut pas être vide');if(nm&&(!ex||nm!==ex.numero)&&taken(nm,ex?ex.id:0))return toast('Ce numéro existe déjà : choisis-en un autre');if(nm)o.numero=nm;
  if(isF){const paye=ex.paiements.reduce((a,p)=>a+p.m,0),nt=tot({...ex,...o}).ttc;if(nt<paye)return toast('Impossible : le nouveau total ('+F(nt)+' FCFA) est inférieur aux paiements déjà reçus ('+F(paye)+' FCFA)')}
@@ -310,7 +312,7 @@ let curDoc=0,avecCachet=true;function voir(id){curDoc=id;const d=db.docs.find(x=
  ${d.lignes.some(l=>!l.s)||d.pf?'<tr><td colspan="4"><b>Fournitures</b></td></tr>':''}
  ${d.lignes.filter(l=>!l.s).map(l=>(l.x?`<tr><td colspan="3">${esc(l.d)}</td><td>${l.pu?F(l.pu):'X'}</td></tr>`:`<tr><td>${esc(l.d)}</td><td>${l.q}</td><td>${l.pu?F(l.pu):'X'}</td><td>${l.pu?F(l.q*l.pu):'X'}</td></tr>`)).join('')}
  ${d.pf?`<tr><td>Petites fournitures</td><td>x</td><td>${F(d.pf)}</td><td>${F(d.pf)}</td></tr>`:''}
- ${[['meca','pfm','mom','Main d\'œuvre mécanique'],['peint','pfp','mop','Main d\'œuvre peinture']].map(([k,p,m,lm])=>{const L=d.lignes.filter(l=>l.s===k);if(!L.length&&!d[p]&&!d[m])return'';return`<tr><td colspan="4"><b>${SEC[k]}</b></td></tr>`+L.map(l=>(l.x?`<tr><td colspan="3">${esc(l.d)}</td><td>${l.pu?F(l.pu):'X'}</td></tr>`:`<tr><td>${esc(l.d)}</td><td>${l.q}</td><td>${l.pu?F(l.pu):'X'}</td><td>${l.pu?F(l.q*l.pu):'X'}</td></tr>`)).join('')+(d[p]?`<tr><td>Petites fournitures</td><td>x</td><td>${F(d[p])}</td><td>${F(d[p])}</td></tr>`:'')+(d[m]?`<tr><td colspan="3"><b>${lm}</b></td><td><b>${F(d[m])}</b></td></tr>`:'')}).join('')}
+ ${[['meca','pfm','mom','Main d\'œuvre mécanique'],['peint','pfp','mop','Main d\'œuvre peinture'],['tap','pft','mot','Main d\'œuvre tapisserie']].map(([k,p,m,lm])=>{const L=d.lignes.filter(l=>l.s===k);if(!L.length&&!d[p]&&!d[m])return'';return`<tr><td colspan="4"><b>${esc(secT(k,d))}</b></td></tr>`+L.map(l=>(l.x?`<tr><td colspan="3">${esc(l.d)}</td><td>${l.pu?F(l.pu):'X'}</td></tr>`:`<tr><td>${esc(l.d)}</td><td>${l.q}</td><td>${l.pu?F(l.pu):'X'}</td><td>${l.pu?F(l.q*l.pu):'X'}</td></tr>`)).join('')+(d[p]?`<tr><td>Petites fournitures</td><td>x</td><td>${F(d[p])}</td><td>${F(d[p])}</td></tr>`:'')+(d[m]?`<tr><td colspan="3"><b>${lm}</b></td><td><b>${F(d[m])}</b></td></tr>`:'')}).join('')}
  ${modeDoc(d)==='particulier'?`<tr><td colspan="3"><b>TOTAL</b></td><td><b>${F(t.ttc)}</b></td></tr>`:`<tr><td colspan="3">Total HTVA</td><td>${F(t.h)}</td></tr><tr><td colspan="3">TVA 18 %</td><td>${F(t.t)}</td></tr><tr><td colspan="3"><b>TOTAL TTC</b></td><td><b>${F(t.ttc)}</b></td></tr>`}</table>
 ${f?(d.paiements.length?`<table class="mdg rc"><tr><td colspan="3">Déjà réglé</td><td>${F(d.paiements.reduce((a,p)=>a+p.m,0))}</td></tr><tr><td colspan="3"><b>${solde(d)<=0?'ACQUITTÉE':'RESTE À PAYER'}</b></td><td><b>${F(Math.max(0,solde(d)))}</b></td></tr></table>`:''):''}
  <div class="lt2">${f?'Arrêtée la présente facture':'Arrêté le présent devis'} à la somme de : <b>${lettres(t.ttc).toUpperCase()} FCFA${modeDoc(d)==='particulier'?'':' TTC'}</b></div>
@@ -987,10 +989,10 @@ const m=document.getElementById('m');if(m)new MutationObserver(clean).observe(m,
 .cl{color:inherit;text-decoration:none;border-bottom:1px dashed #8a97aa}.cl:hover{color:#0b7fd6;border-color:#0b7fd6}
 .cinfo{margin:0 0 6px;color:var(--mut);font-size:14px}.cards .okc b{color:#1b7f4b}.cards .koc b{color:#b3261e}
 ::placeholder{color:#5b6577;opacity:1}
-[data-dark] .sh{filter:invert(1) hue-rotate(180deg)}
+
 </style>
 <style>[data-dark] th,[data-dark] .tw th{background:#dfe6f0!important;color:#0b1220!important}th{font-weight:700}.tag{font-weight:700}.tag.ok{background:#d1f5e0;color:#0f5a32}.tag.ko{background:#fde0dd;color:#8f1a12}.tag.wn{background:#ffe9c7;color:#7a4300}</style>
-<style>[data-dark] .sh th{background:transparent!important;color:#000!important}</style>
+<style>[data-dark] .sh th{background:#fff!important;color:#000!important}</style>
 <style>
 #m th{background:#0B2545!important;color:#fff!important;font-size:13.5px!important;font-weight:800!important;letter-spacing:.04em;padding:12px 10px!important}
 [data-dark] #m th{background:#d4d4d4!important;color:#000!important}
@@ -1034,8 +1036,47 @@ nav button{color:#000!important}nav button.on{color:#0a4f99!important}nav .grp{c
 [data-dark] #m th{background:#0B2545!important;color:#fff!important}
 [data-dark] #m table{border-color:#e5e7eb!important}
 [data-dark] #m tr:nth-child(even) td{background:#dbe2ee}
-[data-dark] .sh,[data-dark] .sh *{color:revert}
+.sh td,.sh td *,[data-dark] .sh td,[data-dark] .sh td *{color:#000!important}.sh tr.ttc td,.sh tr.ttc td *{color:#fff!important}[data-dark] .sh .hd,[data-dark] .sh .hd *,[data-dark] .sh .ftr{color:#000}
 html[data-fs="1"] body{zoom:1.12}html[data-fs="2"] body{zoom:1.25}
 </style>
 <style>#m label.b,#m a.b:not(.s),#m button.b:not(.s){color:#fff!important}#m label.b.s,#m a.b.s{color:#000!important}</style>
+<style id="realdark">
+/* ===== Vrai thème sombre (sans inversion de couleurs) ===== */
+html[data-dark]{--bg:#0a0f1a;--card:#141c2c;--pale:#1f2d4a;--line:#4a5c82;--ink:#fff;--mut:#dbe3f2;--navy:#2c5aa8;--n2:#3a6fc9;--ok:#5be08f;--ko:#ff8a80;color-scheme:dark}
+html[data-dark] body{background:#0a0f1a!important;color:#fff}
+html[data-dark] #m,html[data-dark] #m *:not(.tag):not(button):not(a.b):not(th):not(.okc b):not(.koc b){color:#fff}
+html[data-dark] #m .card span,html[data-dark] #m small,html[data-dark] #m .mut,html[data-dark] #m label,html[data-dark] #m .cinfo,html[data-dark] #m .ch small,html[data-dark] #m td,html[data-dark] #m td *,html[data-dark] #m h2,html[data-dark] #m h3,html[data-dark] #m h4{color:#fff!important}
+html[data-dark] #m td{background:#141c2c;border-bottom:1px solid #4a5c82!important}
+html[data-dark] #m tr:nth-child(even) td{background:#1c2740}
+html[data-dark] #m table{border:2px solid #8fa3c7!important;background:#141c2c}
+html[data-dark] #m th{background:#1d4f9c!important;color:#fff!important}
+html[data-dark] #m .card{background:#141c2c;border:1.5px solid #6a7ea6!important}
+html[data-dark] #m .card>b{color:#fff}
+html[data-dark] #m .okc>b{color:#5be08f!important}html[data-dark] #m .koc>b{color:#ff8a80!important}
+html[data-dark] #m input,html[data-dark] #m select,html[data-dark] #m textarea,html[data-dark] dialog input,html[data-dark] dialog select,html[data-dark] dialog textarea{background:#0e1626!important;color:#fff!important;border:1.5px solid #8ea0c4!important}
+html[data-dark] ::placeholder{color:#b4c0d6!important;opacity:1}
+html[data-dark] dialog{background:#141c2c;color:#fff}
+html[data-dark] dialog::backdrop{background:#000a}
+html[data-dark] dialog label,html[data-dark] dialog h2,html[data-dark] dialog h3,html[data-dark] dialog p,html[data-dark] dialog small,html[data-dark] dialog span,html[data-dark] dialog summary,html[data-dark] dialog div{color:#fff!important}
+html[data-dark] dialog .b:not(.s),html[data-dark] dialog button.b:not(.s){color:#fff!important}
+html[data-dark] #m .b.s,html[data-dark] #m button.s,html[data-dark] dialog .b.s,html[data-dark] dialog button.s{background:transparent!important;color:#fff!important;border:1.5px solid #9fb1d4!important}
+html[data-dark] #m label.b,html[data-dark] #m a.b:not(.s),html[data-dark] #m button.b:not(.s){color:#fff!important}
+html[data-dark] #m label.b.s,html[data-dark] #m a.b.s{color:#fff!important}
+html[data-dark] .b:not(.s){background:#2c6fd1!important}html[data-dark] .b.wa{background:#1f9d55!important}
+html[data-dark] .tag{background:#1f2d4a;color:#fff;border:1px solid #8ea0c4}
+html[data-dark] .tag.ok{background:#0f3d25;color:#9af2bf}html[data-dark] .tag.ko{background:#4a1612;color:#ffc0b9}html[data-dark] .tag.wn{background:#4a3200;color:#ffd88a}
+html[data-dark] .note,html[data-dark] .empty,html[data-dark] .card{background:#141c2c}
+html[data-dark] .rl{border-top-color:#4a5c82}html[data-dark] .rl small,html[data-dark] .rlc h3 em{color:#ffb38a}
+html[data-dark] .cl{border-bottom-color:#9fb1d4}html[data-dark] .cl:hover{color:#7cc4ff;border-color:#7cc4ff}
+html[data-dark] nav{background:#0f1626!important;border-color:#2c3a57!important;color:#fff!important}
+html[data-dark] nav button{color:#fff!important}html[data-dark] nav button:hover{background:#1f2d4a!important;color:#fff!important}
+html[data-dark] nav button.on{background:#1d3a6e!important;color:#9fd0ff!important}
+html[data-dark] nav .grp{color:#c4cfe4!important}
+html[data-dark] .warn{background:#4a3200!important;color:#ffe2a8!important;border-color:#b07a1a!important}
+html[data-dark] #prev,html[data-dark] .tb{background:#566074}
+html[data-dark] #ds .sd-chk.ok{color:#7ff0a8}html[data-dark] #ds .sd-chk.wn{color:#ffd88a}html[data-dark] #ds .sd-chk.ko{color:#ff9d92}
+html[data-dark] #ds .s-r{border-color:#4a5c82;background:#1f2d4a}
+html[data-dark] #mores{background:#141c2c;color:#fff}
+html[data-dark] summary{color:#fff}
+</style>
 </body></html>
