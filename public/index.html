@@ -194,7 +194,16 @@ main summary,main summary *{color:#0a4f99!important;font-weight:700}[data-theme=
 .warn{background:#fff1d6;color:#5a2e00!important;border-color:#e59a3a}.warn *{color:#5a2e00!important}
 [data-theme=dark] .warn{background:#5a3300;border-color:#ffb066}[data-theme=dark] .warn,[data-theme=dark] .warn *{color:#fff!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) .btn.s{background:#121620!important;color:#fff!important}:root:not([data-theme]) .warn{background:#5a3300}:root:not([data-theme]) .warn,:root:not([data-theme]) .warn *{color:#fff!important}:root:not([data-theme]) main summary,:root:not([data-theme]) main summary *{color:#8fd2ff!important}}
-</style></head><body><div id="app"></div>
+</style><style id="lgfix">
+/* Carte de connexion toujours claire : champs et texte identiques en thème clair et sombre */
+.lg .lgc input,.lg .lgc input:hover,.lg .lgc input:focus,.lg .lgc input:-webkit-autofill{background:#f6f7f9!important;color:#1c1f26!important;-webkit-text-fill-color:#1c1f26!important;caret-color:#1c1f26;border:1px solid #c9ced8!important}
+.lg .lgc input:focus{background:#fff!important;border-color:#0d99ff!important}
+.lg .lgc input::placeholder{color:#5b6577!important;opacity:1}
+.lg .lgc input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #f6f7f9 inset!important}
+.lg .lgc label,.lg .lgc h2{color:#1c1f26!important}
+.lg .lgc .go,.lg .lgc button.go{color:#fff!important}
+</style>
+</head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=async(p,m='GET',b)=>{const r=await fetch('/api/'+p,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||r.status);return j};
