@@ -203,6 +203,21 @@ main summary,main summary *{color:#0a4f99!important;font-weight:700}[data-theme=
 .lg .lgc label,.lg .lgc h2{color:#1c1f26!important}
 .lg .lgc .go,.lg .lgc button.go{color:#fff!important}
 </style>
+<style id="bkfix">
+.fbtn{display:inline-block;cursor:pointer;padding:10px 16px;font-weight:700}
+html[data-theme=dark] main th,html[data-theme=dark] th{background:#24385c!important;color:#fff!important}
+html[data-theme=dark] .okk{color:#7ff0a8!important}
+html[data-theme=dark] .warn,html[data-theme=dark] .warn *{color:#fff!important}
+html[data-theme=light] .okk,.okk{color:#0b6b36}
+html[data-theme=dark] .fbtn{background:#121620!important;color:#fff!important;border:1.5px solid #e5e7eb!important}
+</style>
+<style id="usfix">
+main td select,main td input:not([type=checkbox]){min-width:108px}
+main td select{padding-right:22px;text-overflow:ellipsis;font-size:13.5px}
+main select:disabled,main input:disabled{opacity:1;-webkit-text-fill-color:currentColor;filter:none}
+html[data-theme=dark] main select:disabled{color:#cbd5e1;background:#1a2030}
+html[data-theme=dark] main td input::placeholder{color:#a9b4c8}
+</style>
 </head><body><div id="app"></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -245,9 +260,9 @@ const bkAge=()=>{try{const t=+localStorage.getItem('bk');return t?Math.floor((Da
 const bkMark=()=>{try{localStorage.setItem('bk',Date.now())}catch{}setTimeout(()=>nav('save'),600)};
 async function savev(){const L=await api('backups').catch(()=>[]);return `<h2>Sauvegardes &amp; exports</h2>
 <h3>Exports Excel (CSV)</h3><p><a class="btn s" href="/api/export/documents">Devis et factures</a> <a class="btn s" href="/api/export/clients">Clients</a> <a class="btn s" href="/api/export/paiements">Paiements</a></p>
-<h3>Sauvegarde complète</h3><p><a class="btn" href="/api/backup-now" onclick="bkMark()">Télécharger une sauvegarde maintenant</a></p>${bkAge()>=7?`<p class="warn" title="Sauvegarde ancienne">⚠ 💾 ${bkAge()>=99?'—':bkAge()+' j'}</p>`:`<p class="okk">✓ 💾 ${bkAge()} j</p>`}
+<h3>Sauvegarde complète</h3><p><a class="btn" href="/api/backup-now" onclick="bkMark()">Télécharger une sauvegarde maintenant</a></p>${bkAge()>=7?`<p class="warn" title="Sauvegarde ancienne">⚠ ${bkAge()>=99?'Aucune sauvegarde téléchargée':'Dernière sauvegarde il y a '+bkAge()+' j'}</p>`:`<p class="okk">✓ Sauvegarde à jour (${bkAge()} j)</p>`}
 <h3>Sauvegardes automatiques</h3><div class="tw"><table><tr><th>Jour</th><th>Taille</th><th></th></tr>${L.map(x=>`<tr><td>${esc(new Date(x.day+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</td><td>${fsz(x.size)}</td><td><a class="btn s" href="/api/backups/${esc(x.day)}">Télécharger</a> <button class="btn s" onclick="restoreDay('${esc(x.day)}')">Restaurer</button></td></tr>`).join('')||'<tr><td colspan="3">—</td></tr>'}</table></div>
-<h3>Restaurer depuis un fichier</h3><input type="file" accept=".json,application/json" onchange="restoreFile(this)">`}
+<h3>Restaurer depuis un fichier</h3><label class="btn s fbtn">📂 Choisir un fichier de sauvegarde<input type="file" accept=".json,application/json" onchange="restoreFile(this)" hidden></label>`}
 async function restoreDay(d){if(!confirm('Restaurer la sauvegarde du '+d+' ? Les données actuelles seront remplacées (une copie du jour est conservée).'))return;try{await api('restore','POST',{day:d});toast('Sauvegarde restaurée');nav('save')}catch(x){toast(x.message)}}
 async function restoreFile(i){const f=i.files[0];if(!f)return;if(!confirm('Restaurer ce fichier ? Les données actuelles seront remplacées.')){i.value='';return}try{await api('restore','POST',{data:JSON.parse(await f.text())});toast('Sauvegarde restaurée');nav('save')}catch(x){toast(x instanceof SyntaxError?'Fichier illisible':x.message)}i.value=''}
 async function addU(){const tr=$('#nu tr:nth-child(2)'),b={name:tr.querySelector('.n').value,email:tr.querySelector('.e').value,password:tr.querySelector('.p').value,role:tr.querySelector('.r').value,access:acc(tr),perms:pmOf(tr)};try{await api('users','POST',b);await nav('users');$('#nm').textContent='Compte créé. Communiquez-leur : '+b.email+' / '+b.password}catch(x){$('#nm').textContent=x.message}}
@@ -258,7 +273,7 @@ async function delU(b){if(!confirm('Supprimer cet utilisateur ?'))return;try{awa
 async function logv(){const l=await api('log');return `<h2>Journal d'activité</h2><div class="tw"><table><tr><th>Quand</th><th>Qui</th><th>Action</th></tr>${l.map(r=>`<tr><td>${esc(new Date(r.ts).toLocaleString('fr-FR'))}</td><td>${esc(r.who)}</td><td>${esc(r.what)}</td></tr>`).join('')}</table></div>`}
 const THS=[['auto','Automatique (selon l\'appareil)'],['light','Clair'],['dark','Sombre']];
 const thGet=()=>{try{return localStorage.getItem('theme')||'auto'}catch{return'auto'}};
-const thApply=t=>{const r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t)};
+const thApply=t=>{const r=document.documentElement;if(t==='auto'){r.setAttribute('data-theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.setAttribute('data-auto','1')}else{r.setAttribute('data-theme',t);r.removeAttribute('data-auto')}};try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(document.documentElement.hasAttribute('data-auto')){thApply('auto');try{thFrame()}catch{}}})}catch{}
 const isDk=()=>{const t=document.documentElement.getAttribute('data-theme');return t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches)};
 const thFrame=()=>{document.querySelectorAll('iframe.app').forEach(f=>{try{const d=f.contentDocument.documentElement;d.toggleAttribute('data-dark',isDk());const z=fsGet();if(z==='0')d.removeAttribute('data-fs');else d.setAttribute('data-fs',z)}catch{}})};
 const fsGet=()=>{try{return localStorage.getItem('fs')||'0'}catch{return'0'}};
